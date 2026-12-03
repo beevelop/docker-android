@@ -43,7 +43,7 @@ docker run --rm --platform linux/amd64 android:local gradle --version
 docker run --rm --platform linux/amd64 android:local aapt2 version
 ```
 
-The Dockerfile pins the Java base by digest. After an upstream Java image update, review the new digest and rerun CI.
+The Dockerfile pins the Java base by digest. To adopt a new parent image, replace the pinned digest in the Dockerfile before running CI. When Dependabot opens the update, review the digest change and the PR checks.
 
 To test against `java:local` in your Docker engine’s image store, use a Buildx builder with the `docker` driver. Check the builder name with `docker buildx ls` and substitute it for `default` if needed.
 
