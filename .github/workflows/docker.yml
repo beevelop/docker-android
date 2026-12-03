@@ -67,6 +67,9 @@ jobs:
               test -x "$ANDROID_HOME/build-tools/36.0.0/aapt2"
               test ! -d "$ANDROID_HOME/licenses"
           '
+      - name: Verify the Docker Scout CLI download
+        if: github.event_name == 'pull_request'
+        run: bash .github/scripts/docker-scout.sh version
       - name: Log in to Docker Hub
         if: env.PUBLISH == 'true'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -88,14 +91,11 @@ jobs:
           cache-to: type=gha,scope=android-amd64,mode=max,ignore-error=true
       - name: Scan published image with Docker Scout
         if: env.PUBLISH == 'true'
-        uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7 # v1.30.0
-        with:
-          command: cves
-          organization: beevelop
-          image: registry://${{ env.IMAGE_NAME }}@${{ steps.publish.outputs.digest }}
-          platform: linux/amd64
-          write-comment: false
-          sarif-file: sarif.output.json
+        env:
+          IMAGE_DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          bash .github/scripts/docker-scout.sh cves --org beevelop --platform linux/amd64 \
+            --format sarif --output sarif.output.json "registry://${IMAGE_NAME}@${IMAGE_DIGEST}"
       - name: Upload Docker Scout results
         if: env.PUBLISH == 'true'
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
