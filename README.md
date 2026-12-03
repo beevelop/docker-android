@@ -43,7 +43,16 @@ docker run --rm --platform linux/amd64 android:local gradle --version
 docker run --rm --platform linux/amd64 android:local aapt2 version
 ```
 
-The Dockerfile pins the Java base by digest. After an upstream Java image update, review the new digest and rerun CI. To test against an unpublished local Java build, pass `--build-arg JAVA_IMAGE=java:local`.
+The Dockerfile pins the Java base by digest. After an upstream Java image update, review the new digest and rerun CI.
+
+To test against `java:local` in your Docker engine’s image store, use a Buildx builder with the `docker` driver. Check the builder name with `docker buildx ls` and substitute it for `default` if needed.
+
+```sh
+docker buildx build --builder default --platform linux/amd64 --load \
+  --build-arg JAVA_IMAGE=java:local -t android:local .
+```
+
+With the `docker-container` driver, set `JAVA_IMAGE` to an image reference in a registry the builder can access.
 
 ## All Docker images
 
