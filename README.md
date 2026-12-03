@@ -8,51 +8,44 @@
 ![CalVer](https://img.shields.io/badge/CalVer-YYYY.MM.MICRO-22bfda.svg?style=for-the-badge)
 [![Beevelop](https://img.shields.io/badge/-%20Made%20with%20%F0%9F%8D%AF%20by%20%F0%9F%90%9Dvelop-blue.svg?style=for-the-badge)](https://beevelop.com)
 
-# Docker Android SDK - Build Android Apps in Docker
+# Android SDK in Docker
 
-> Production-ready Docker image with Android SDK 16 (API levels 34-36), Java 17, and essential build tools for Android development and CI/CD pipelines.
+Build Android apps on Linux x86-64 using the Android SDK and Java build tools.
 
-## What's Included
+## What's included
 
-**Based on [beevelop/java](https://github.com/beevelop/docker-java)**
+- OpenJDK 17 from the pinned [Beevelop Java image](https://github.com/beevelop/docker-java)
+- Gradle 8.14.8, Apache Maven, and Apache Ant
+- Android SDK Command-Line Tools 22.0 and Android Platform Tools
+- Android SDK platforms 34, 35, 36, 37.0, and 37.2
+- Android SDK Build Tools 36.0.0 and 37.0.0
 
-- Java `17.0.12`
-- Gradle `8.12` (Groovy: `3.0.22`)
-- Apache Maven `3.6.3`
-- Ant `1.10.12`
-- Android Build Tools `36.0.0`
+The image includes Gradle 8.14 for projects that still need Gradle 8. Command-Line Tools 22 retains a self-contained `sdkmanager` for automation. Use your project's `./gradlew` to select the version the project requires.
 
-## Usage
+## Use the image
 
-### Pull and Run
-
-```bash
-# Pull the latest release
-docker pull beevelop/android:v2026.03.1
-
-# Run interactively
-docker run --rm -it beevelop/android:v2026.03.1 bash
-
-# Build from source
-docker build -t beevelop/android github.com/beevelop/docker-android
+```sh
+docker pull --platform linux/amd64 beevelop/android:latest
+docker run --rm --platform linux/amd64 beevelop/android:latest sdkmanager --version
 ```
 
-### Use as Base Image
+Pin a release tag in your CI from the [published releases](https://github.com/beevelop/docker-android/releases). On an ARM host, Docker needs x86-64 emulation to run this image. Both `ANDROID_HOME` and `ANDROID_SDK_ROOT` point to `/opt/android`.
 
-```Dockerfile
-FROM beevelop/android:v2026.03.1
+Read [Google's Android SDK license terms](https://developer.android.com/studio/terms.html) and accept the licenses for your user or build image before installing more SDK packages or running tools that require acceptance. The image ships without accepted licenses. You can install legacy add-ons and other platforms with `sdkmanager` if your project needs them.
 
-# Accept Android SDK licenses (read them first!)
-RUN yes | sdkmanager --licenses --sdk_root=$ANDROID_SDK_ROOT
+## Build and verify locally
+
+From the cloned repository:
+
+```sh
+docker buildx build --platform linux/amd64 --load -t android:local .
+docker run --rm --platform linux/amd64 android:local gradle --version
+docker run --rm --platform linux/amd64 android:local aapt2 version
 ```
 
-## Important Notes
+The Dockerfile pins the Java base by digest. After an upstream Java image update, review the new digest and rerun CI. To test against an unpublished local Java build, pass `--build-arg JAVA_IMAGE=java:local`.
 
-**Android SDK Licenses**: Using the Android SDK requires accepting Google's licenses. Review them before accepting programmatically.
-
----
-
-# All Docker Images
+## Related Beevelop images
 
 | Badge | Pulls | Build Status | Release Date | Release |
 | --- | --- | --- | --- | --- |
@@ -63,11 +56,3 @@ RUN yes | sdkmanager --licenses --sdk_root=$ANDROID_SDK_ROOT
 | [![cordova](https://img.shields.io/badge/beevelop%2Fcordova-grey?style=flat-square&logo=github)](https://github.com/beevelop/docker-cordova) | ![Docker Pulls](https://img.shields.io/docker/pulls/beevelop/cordova.svg?style=flat-square) | ![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/beevelop/docker-cordova/docker.yml?style=flat-square) | ![GitHub Release Date](https://img.shields.io/github/release-date/beevelop/docker-cordova?style=flat-square) | ![GitHub release](https://img.shields.io/github/release/beevelop/docker-cordova.svg?style=flat-square) |
 | [![ionic](https://img.shields.io/badge/beevelop%2Fionic-grey?style=flat-square&logo=github)](https://github.com/beevelop/docker-ionic) | ![Docker Pulls](https://img.shields.io/docker/pulls/beevelop/ionic.svg?style=flat-square) | ![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/beevelop/docker-ionic/docker.yml?style=flat-square) | ![GitHub Release Date](https://img.shields.io/github/release-date/beevelop/docker-ionic?style=flat-square) | ![GitHub release](https://img.shields.io/github/release/beevelop/docker-ionic.svg?style=flat-square) |
 | [![nginx-basic-auth](https://img.shields.io/badge/beevelop%2Fnginx_basic_auth-grey?style=flat-square&logo=github)](https://github.com/beevelop/docker-nginx-basic-auth) | ![Docker Pulls](https://img.shields.io/docker/pulls/beevelop/nginx-basic-auth.svg?style=flat-square) | ![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/beevelop/docker-nginx-basic-auth/docker.yml?style=flat-square) | ![GitHub Release Date](https://img.shields.io/github/release-date/beevelop/docker-nginx-basic-auth?style=flat-square) | ![GitHub release](https://img.shields.io/github/release/beevelop/docker-nginx-basic-auth.svg?style=flat-square) |
-
----
-
-![Beevelop's Docker Image Hierarchy](https://gist.githubusercontent.com/beevelop/b0cddab7209a683c77560d06ff00bc8e/raw/15429ee1d02e2c4dc019b760ca8c7ceff5911b82/hierarchy.png)
-
-### Use tags where possible, because
-
-![One does not simply use latest](https://i.imgflip.com/1fgwxr.jpg)
