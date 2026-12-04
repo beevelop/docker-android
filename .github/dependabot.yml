@@ -19,6 +19,7 @@ updates:
     schedule:
       interval: "daily"
     cooldown:
+      default-days: 3
       exclude:
         - "beevelop/java"
     open-pull-requests-limit: 1
