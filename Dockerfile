@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 ARG JAVA_IMAGE=java-parent
-FROM beevelop/java:latest@sha256:831c506660895ca17071c644c099111d5e0d414b716f254c23a5f188d2e7104f AS java-parent
+FROM beevelop/java:latest@sha256:fbf62d66e588b821e93efb8472c8782a956f9c4b900bfe2a4f715066ec824fac AS java-parent
 FROM ${JAVA_IMAGE}
 
 LABEL org.opencontainers.image.title="Beevelop Android SDK" \
